@@ -6,6 +6,7 @@
   <meta name="description" content="Gyeonghun Kim, software engineer and builder of Dalligo. Selected work across mobile, wearables, and applied AI.">
   <title>Gyeonghun Kim — Software Engineer</title>
   <link rel="stylesheet" href="style.css">
+  <script src="frames.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body id="top">
@@ -15,27 +16,32 @@
     <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact <span aria-hidden="true">↗</span></a></nav>
   </header>
   <main id="main">
-    <section class="hero shell" aria-labelledby="name">
-      <div class="monitor">
-        <div class="shot">
-          <div class="shot-image"></div>
-          <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
-          <div class="shot-top mono"><span class="record"><i></i><span id="record-label">REC</span></span><span>CAM 01 <span class="divider">/</span> 24 FPS</span></div>
-          <div class="title">
-            <p class="mono role">SOFTWARE ENGINEER</p>
-            <h1 id="name">Gyeonghun<br>Kim<span>.</span></h1>
-            <p class="lead">I build mobile and wearable software for life in motion.</p>
-            <a class="button" href="#work"><span>Explore my work</span><span aria-hidden="true">↘</span></a>
-          </div>
-          <div class="shot-bottom mono"><span id="timecode" aria-label="Decorative timecode">00:00:00:00</span><span>ISO 800 <span class="divider">/</span> 1/48</span></div>
+    <section class="intro" aria-labelledby="name">
+      <div class="stage">
+        <div class="street"></div>
+        <div class="shade"></div>
+        <div class="identity">
+          <p class="mono">SOFTWARE ENGINEER</p>
+          <h1 id="name">Gyeonghun <br>Kim<span>.</span></h1>
         </div>
-        <div class="monitor-footer mono"><span><i></i> PORTFOLIO FEED</span><button id="motion" type="button" aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span> Pause motion</button></div>
-      </div>
-    </section>
-
+        <div class="actor">
+          <canvas width="512" height="512" role="img" aria-label="Gyeonghun in a denim jacket holding a camcorder in his right hand"></canvas>
+        </div>
+        <div class="guide mono">
+          <a href="#work">↓ &nbsp; Scroll to enter</a>
+          <span id="angle">000° / 180°</span>
+        </div>
+        <div class="finder">
+          <div class="hud mono"><span>● REC</span><span>DV &nbsp; 16:9</span></div>
+          <div class="brackets">
     <section class="work-intro shell section" id="work">
       <div class="section-head"><div><p class="cue mono">01 / WORK</p><h2>Selected work</h2></div><p>From tracking a ride on your wrist to reviewing a patent rejection, these are the problems I’ve built software to solve.</p></div>
       <nav class="index mono" aria-label="Project index"><a href="#dalligo">Dalligo</a><a href="#garmin">Garmin</a><a href="#other">More projects</a></nav>
+    </section>
+          </div>
+          <div class="hud mono"><span>01 / 05</span><a href="#dalligo">Dalligo ↓</a></div>
+        </div>
+      </div>
     </section>
     <section class="shell feature reveal" id="dalligo" aria-labelledby="dalligo-title">
       <div class="feature-art route" aria-hidden="true">

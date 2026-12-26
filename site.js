@@ -1,201 +1,138 @@
-const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-const button = document.querySelector("#motion");
-const timecode = document.querySelector("#timecode");
-const recordLabel = document.querySelector("#record-label");
-let elapsed = 0;
-let startedAt = null;
-let timer = null;
-let userPaused = false;
-
-function renderTimecode() {
-  const milliseconds = elapsed + (startedAt === null ? 0 : performance.now() - startedAt);
-  const frames = Math.floor(milliseconds * 24 / 1000);
-  timecode.textContent = [
-    Math.floor(frames / 86400) % 100,
-    Math.floor(frames / 1440) % 60,
-    Math.floor(frames / 24) % 60,
-    frames % 24,
-  ].map(value => String(value).padStart(2, "0")).join(":");
-}
-
-function updateMotion() {
-  const paused = preference.matches || userPaused;
-  document.body.classList.toggle("paused", paused);
-  updateSequence(paused);
-  button.hidden = preference.matches;
-  button.setAttribute("aria-pressed", String(paused));
-  button.textContent = paused ? "▶ Resume motion" : "Ⅱ Pause motion";
-  recordLabel.textContent = paused ? "STBY" : "REC";
-
-  if (paused || document.hidden) {
-    if (startedAt !== null) elapsed += performance.now() - startedAt;
-    startedAt = null;
-    window.clearInterval(timer);
-    timer = null;
-  } else if (timer === null) {
-    startedAt = performance.now();
-    timer = window.setInterval(renderTimecode, 1000 / 24);
-  }
-  renderTimecode();
-}
-
-document.body.classList.add("motion-ready");
-button.addEventListener("click", () => {
-  userPaused = !userPaused;
-  updateMotion();
-});
-preference.addEventListener("change", updateMotion);
-document.addEventListener("visibilitychange", updateMotion);
-
-const hero = document.querySelector(".hero");
-const monitor = hero.querySelector(".monitor");
-const shot = hero.querySelector(".shot");
-const image = shot.querySelector(".shot-image");
-const title = shot.querySelector(".title");
-const work = document.querySelector("#work");
-const camera = shot.querySelector(".shot-top > span:last-child");
-const scenes = [...document.querySelectorAll(".reveal, .contact")];
-const canvas = document.createElement("canvas");
-canvas.className = "iris";
-canvas.setAttribute("aria-hidden", "true");
-shot.append(canvas);
-const lens = canvas.getContext("2d");
-const clamp = value => Math.max(0, Math.min(1, value));
-function ease(value) {
-  const t = clamp(value);
+const intro = document.querySelector(".intro");
+const stage = intro.querySelector(".stage");
+const actor = intro.querySelector(".actor");
+const canvas = actor.querySelector("canvas");
+const context = canvas.getContext("2d", {willReadFrequently:true});
+const street = intro.querySelector(".street");
+const identity = intro.querySelector(".identity");
+const finder = intro.querySelector(".finder");
+const guide = intro.querySelector(".guide");
+const angle = document.querySelector("#angle");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const sheet = new Image();
+const frames = [];
+const clamp = n => Math.min(1, Math.max(0, n));
+function smooth(n) {
+  const t = clamp(n);
   return t * t * (3 - 2 * t);
 }
 
-// The inner edges meet at an octagon. Extending each edge to the
-// outside of the frame keeps the blades interlocked as the lens opens.
-function drawIris(open) {
-  const width = canvas.width;
-  const height = canvas.height;
-  lens.clearRect(0, 0, width, height);
-  if (open >= 1) return;
-  const radius = Math.hypot(width, height) * .55;
-  const aperture = radius * open;
-  const step = Math.PI / 4;
-  const outer = radius * 2;
-  const offset = Math.acos(aperture * Math.cos(step / 2) / outer) - step / 2;
-  lens.save();
-  lens.translate(width / 2, height / 2);
-  lens.rotate(open * .8);
-  for (let i = 0; i < 8; i++) {
-    lens.rotate(step);
-    const shade = lens.createLinearGradient(0, 0, 0, -radius);
-    shade.addColorStop(0, "#121411");
-    shade.addColorStop(.55, "#30322f");
-    shade.addColorStop(1, "#171916");
-    lens.fillStyle = shade;
-    lens.beginPath();
-    lens.moveTo(aperture, 0);
-    lens.lineTo(aperture * Math.cos(step), aperture * Math.sin(step));
-    lens.lineTo(outer * Math.cos(step - offset), outer * Math.sin(step - offset));
-    lens.lineTo(outer * Math.cos(offset), -outer * Math.sin(offset));
-    lens.closePath();
-    lens.fill();
-    lens.strokeStyle = "#080907";
-    lens.lineWidth = 2;
-    lens.stroke();
+// Key the green backdrop once. Each angle keeps the same ground line.
+function prepareFrames() {
+  const size = sheet.naturalWidth / 3;
+  for (let i = 0; i < 6; i++) {
+    context.drawImage(sheet, (i % 3) * size, Math.floor(i / 3) * size,
+      size, size, 0, 0, 512, 512);
+    const pixels = context.getImageData(0, 0, 512, 512);
+    const rgba = pixels.data;
+    for (let j = 0; j < rgba.length; j += 4) {
+      const edge = Math.max(rgba[j], rgba[j + 2]);
+      const spill = rgba[j + 1] - edge;
+      if (spill > 12) {
+        rgba[j + 3] = 255 * clamp(1 - (spill - 12) / 95);
+        rgba[j + 1] = edge;
+      }
+    }
+    frames.push(pixels);
   }
-  lens.restore();
 }
 
-let active = false;
-let frame = 0;
-let boot = !location.hash && scrollY < 2;
-let bootStart;
-let previousOpening;
-let showingWork;
-function paint(now) {
-  frame = 0;
-  if (!active) return;
-  const travel = hero.offsetHeight - monitor.offsetHeight;
-  const progress = clamp(-hero.getBoundingClientRect().top / Math.max(1, travel));
-  if (scrollY > 10) boot = false;
-  bootStart ??= now;
-  const power = boot ? ease((now - bootStart - 180) / 1100) : 1;
-  if (power === 1) boot = false;
-  const opening = power * ease((Math.abs(progress - .5) - .015) / .36);
-  if (opening !== previousOpening) {
-    drawIris(opening);
-    previousOpening = opening;
+let lastFrame = -1;
+let pending = false;
+function render() {
+  pending = false;
+  const distance = intro.offsetHeight - stage.offsetHeight;
+  const progress = distance ? clamp(-intro.getBoundingClientRect().top / distance) : 0;
+  const turn = smooth(progress / .59);
+  const frame = Math.round(turn * 5);
+  if (frames.length && frame !== lastFrame) {
+    context.putImageData(frames[frame], 0, 0);
+    lastFrame = frame;
   }
-  const next = progress >= .5;
-  if (next !== showingWork) {
-    showingWork = next;
-    work.inert = !next;
-    title.inert = next;
-    camera.textContent = next ? "CAM 02 / 24 FPS" : "CAM 01 / 24 FPS";
-    shot.classList.toggle("second", next);
-  }
-  image.style.transform = "scale(" + (1 + progress * .45) + ")";
-  shot.style.setProperty("--focus", power);
-  const height = window.innerHeight;
-  for (const scene of scenes) {
-    const top = scene.getBoundingClientRect().top;
-    const reveal = ease((height - top) / Math.min(340, height * .43));
-    scene.style.setProperty("--reveal", reveal);
-  }
-  if (boot) schedule();
+  if (reduced.matches) return;
+
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  const size = actor.offsetWidth;
+  const push = smooth((progress - .55) / .39);
+  const track = smooth(progress / .52);
+  const scale = (1 + .32 * turn) * Math.pow(1 + 23 * Math.max(width,height) / size, push);
+  // Rear eyecup center measured in the final 250-unit sprite cell.
+  const lensX = 136 / 250;
+  const lensY = 35 / 250;
+  const centerX = actor.offsetLeft + (width / 2 - actor.offsetLeft) * track;
+  const centerY = actor.offsetTop + (height / 2 - actor.offsetTop) * track;
+  const aim = 1 - (1 - push) / scale * (1 + .32 * turn);
+  const x = centerX - actor.offsetLeft - (lensX - .5) * size * scale * aim;
+  const y = centerY - actor.offsetTop - (lensY - .5) * size * scale * aim;
+  actor.style.transform = 'translate(-50%,-50%) translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+  street.style.backgroundPositionX = (8 + turn * 88) + '%';
+  street.style.transform = 'scale(' + (1.16 + turn * .17) + ') translateX(' + (6 - turn * 12) + '%)';
+  identity.style.opacity = 1 - smooth(progress / .16);
+  identity.style.transform = 'translateX(' + (-turn * 60) + '%)';
+  angle.textContent = String(Math.round(turn * 180)).padStart(3, '0') + '° / 180°';
+  guide.style.opacity = 1 - smooth((progress - .54) / .1);
+  guide.inert = progress > .65;
+
+  // Lock the finder to the actual camcorder until its bezel fills the screen.
+  const screenX = centerX + (lensX - .5) * size * scale * (1 - aim);
+  const screenY = centerY + (lensY - .5) * size * scale * (1 - aim);
+  const reveal = smooth((progress - .72) / .22);
+  const halfWidth = .016 * size * scale + reveal * width * .23;
+  const halfHeight = .019 * size * scale + reveal * height * .23;
+  const bounds = [screenY - halfHeight, width - screenX - halfWidth,
+    height - screenY - halfHeight, screenX - halfWidth];
+  finder.style.clipPath = 'inset(' + bounds.map(n => Math.max(0,n) + 'px').join(' ') + ')';
+  finder.style.opacity = smooth((progress - .59) / .08);
+  finder.inert = progress < .85;
+  finder.querySelector(".brackets").style.opacity = smooth((progress - .79) / .14);
+  actor.style.visibility = progress >= .94 ? "hidden" : "visible";
 }
 
 function schedule() {
-  if (active && !frame) frame = requestAnimationFrame(paint);
-}
-
-function resizeLens() {
-  if (!active) return;
-  const density = Math.min(devicePixelRatio, 1.5);
-  canvas.width = Math.round(shot.clientWidth * density);
-  canvas.height = Math.round(shot.clientHeight * density);
-  previousOpening = undefined;
-  schedule();
-}
-
-function updateSequence(paused) {
-  paused ||= window.innerHeight < 470;
-  if (active === !paused) return;
-  active = !paused;
-  if (!active) {
-    boot = false;
-    const keepWork = showingWork && hero.getBoundingClientRect().bottom > 0;
-    hero.after(work);
-    hero.classList.remove("sequence");
-    title.inert = work.inert = false;
-    shot.classList.remove("second");
-    camera.textContent = "CAM 01 / 24 FPS";
-    image.style.transform = "";
-    if (keepWork) work.scrollIntoView({behavior:"instant"});
-    return;
+  if (!pending) {
+    pending = true;
+    requestAnimationFrame(render);
   }
-  showingWork = undefined;
-  hero.classList.add("sequence");
-  shot.append(work);
-  resizeLens();
-  if (location.hash === "#work") goToWork("instant");
 }
 
-function goToWork(behavior) {
-  const end = scrollY + hero.getBoundingClientRect().bottom - monitor.offsetHeight;
-  window.scrollTo({top: end, behavior});
+function enterWork(behavior) {
+  const top = scrollY + intro.getBoundingClientRect().bottom - stage.offsetHeight;
+  window.scrollTo({top,behavior});
+}
+
+function configure() {
+  intro.classList.toggle("orbiting", !reduced.matches);
+  if (reduced.matches) {
+    for (const element of [actor, street, identity, guide, finder, finder.querySelector(".brackets")]) {
+      element.removeAttribute("style");
+      element.inert = false;
+    }
+    angle.hidden = true;
+  } else {
+    angle.hidden = false;
+    if (location.hash === "#work") enterWork("instant");
+  }
+  render();
 }
 
 document.querySelectorAll('a[href="#work"]').forEach(link => {
   link.addEventListener("click", event => {
-    if (!active || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (reduced.matches || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    if (location.hash !== "#work") history.pushState(null, "", "#work");
-    goToWork("smooth");
+    if (location.hash !== "#work") history.pushState(null,"","#work");
+    enterWork("smooth");
   });
 });
 window.addEventListener("hashchange", () => {
-  if (active && location.hash === "#work") goToWork("instant");
+  if (!reduced.matches && location.hash === "#work") enterWork("instant");
 });
 window.addEventListener("scroll", schedule, {passive:true});
-window.addEventListener("resize", () => {
-  updateSequence(preference.matches || userPaused);
-  resizeLens();
-});
-updateMotion();
+window.addEventListener("resize", schedule);
+reduced.addEventListener("change", configure);
+sheet.onload = () => {
+  prepareFrames();
+  schedule();
+};
+sheet.src = frameSource;
+configure();

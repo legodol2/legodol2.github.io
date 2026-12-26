@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Gyeonghun Kim, software engineer and builder of Dalligo. Selected work across mobile, wearables, and applied AI.">
+  <title>Gyeonghun Kim — Software Engineer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span> Gyeonghun Kim</a>
+    <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main id="main">
+    <section class="hero shell" aria-labelledby="name">
+      <div class="monitor">
+        <div class="shot">
+          <div class="shot-image"></div>
+          <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+          <div class="shot-top mono"><span class="record"><i></i><span id="record-label">REC</span></span><span>CAM 01 <span class="divider">/</span> 24 FPS</span></div>
+          <div class="title">
+            <p class="mono role">SOFTWARE ENGINEER</p>
+            <h1 id="name">Gyeonghun<br>Kim<span>.</span></h1>
+            <p class="lead">I build mobile and wearable software for life in motion.</p>
+            <a class="button" href="#work"><span>Explore my work</span><span aria-hidden="true">↘</span></a>
+          </div>
+          <div class="shot-bottom mono"><span id="timecode" aria-label="Decorative timecode">00:00:00:00</span><span>ISO 800 <span class="divider">/</span> 1/48</span></div>
+        </div>
+        <div class="monitor-footer mono"><span><i></i> PORTFOLIO FEED</span><button id="motion" type="button" aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span> Pause motion</button></div>
+      </div>
+    </section>
+
+    <section class="work-intro shell section" id="work">
+      <div class="section-head"><div><p class="cue mono">01 / WORK</p><h2>Selected work</h2></div><p>From tracking a ride on your wrist to reviewing a patent rejection, these are the problems I’ve built software to solve.</p></div>
+      <nav class="index mono" aria-label="Project index"><a href="#dalligo">Dalligo</a><a href="#garmin">Garmin</a><a href="#other">More projects</a></nav>
+    </section>
+    <section class="shell feature reveal" id="dalligo" aria-labelledby="dalligo-title">
+      <div class="feature-art route" aria-hidden="true">
+        <span class="mono">DALLIGO / GPS ANALYSIS</span>
+        <div class="route-line"></div>
+        <div class="metric"><strong>95.5%</strong><span class="mono">LESS GPS TRACK STORAGE</span></div>
+      </div>
+      <div class="feature-body">
+        <p class="cue mono">CO-FOUNDER & SOFTWARE ENGINEER · 2026–PRESENT</p>
+        <h3 id="dalligo-title">Dalligo</h3>
+        <p>A cycling and running app my team of four launched on iOS and Android. I reduced the storage for a two-hour GPS track from 6.11 MiB to 281 KiB, bringing it below Firestore’s 1 MiB document limit.</p>
+        <p>I also built standalone Apple Watch and Wear OS workout recorders and integrated Wahoo.</p>
+        <ul class="tags"><li>Flutter</li><li>Firebase</li><li>Swift</li><li>Kotlin</li></ul>
+        <a class="text-link" href="https://dalligo.run">Visit Dalligo <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    <section class="shell feature reverse reveal" id="garmin" aria-labelledby="garmin-title">
+      <div class="feature-art garmin-art" aria-hidden="true">
+        <span class="mono">CONNECT IQ / DEVICE SUPPORT</span>
+        <div class="device"><div class="metric"><strong>44</strong><span class="mono">GARMIN MODELS</span></div></div>
+      </div>
+      <div class="feature-body">
+        <p class="cue mono">MAIN DEVELOPER · 2026–PRESENT</p>
+        <h3 id="garmin-title">Dalligo for Garmin</h3>
+        <p>A Connect IQ recorder for rides, runs, and swims that uploads directly to Dalligo. It compiles for 44 Garmin models.</p>
+        <p>When an Edge 530 dropped GPS tracks without console logs, I added on-screen diagnostics and fixed the issue by sampling on location events.</p>
+        <ul class="tags"><li>Monkey C</li><li>Connect IQ</li></ul>
+      </div>
+    </section>
+    <section class="shell section reveal" id="other">
+      <p class="cue mono">MORE PROJECTS</p>
+      <h2>More projects</h2>
+      <div class="project-list">
+        <article><h3>PinPoint</h3><p>Patent rejection review tool. Won a prize with a four-person team at Yeungnam University’s AI Service Development Hackathon. I added support for models without strict JSON Schema output while retaining evidence checks.</p><span class="mono">PYTHON</span></article>
+        <article><h3>Mwomeokji</h3><p>Solo budget meal planner that prices the additional grocery packs each recipe needs. I also fixed an iOS 27 launch crash by adding scene lifecycle support through an Expo config plugin.</p><span class="mono">REACT NATIVE / EXPO</span></article>
+        <article><h3>VLOOM</h3><p>A messaging platform for VTubers and fans that I co-founded. Currently pre-launch.</p><span class="mono">CO-FOUNDER</span></article>
+      </div>
+    </section>
+    <section class="profile" id="about">
+      <div class="shell section reveal">
+        <p class="cue mono">02 / ABOUT</p>
+        <div class="section-head"><h2>Behind the camera</h2><p>I started out enjoying cameras and making videos. I’ve published 62 cycling videos on YouTube, reaching nearly one million total views. I now study computer engineering at Yeungnam University, with graduation expected in February 2028.</p></div>
+        <div class="about-detail"><h3>Mentoring</h3><p>In 2026 I mentored 20 high-school students, using a Naive Bayes spam classifier I built as a worked example.</p></div>
+      </div>
+    </section>
+    <section class="shell section reveal" id="skills">
+      <div class="section-head"><div><p class="cue mono">TOOLKIT</p><h2>What I build with</h2></div><ul class="tags"><li>Dart</li><li>Swift</li><li>Kotlin</li><li>Monkey C</li><li>JavaScript</li><li>Python</li><li>Flutter</li><li>React Native</li><li>Firebase</li><li>Mapbox</li><li>SQLite</li></ul></div>
+    </section>
+    <section class="contact" id="contact">
+      <div class="shell section">
+        <p class="cue mono">03 / CONTACT</p>
+        <h2>Let’s talk.</h2>
+        <a class="email" href="mailto:gyeonghun.kim@dalligo.run">gyeonghun.kim@dalligo.run <span aria-hidden="true">↗</span></a>
+        <div class="social"><a href="https://github.com/legodol2">GitHub ↗</a><a href="https://www.linkedin.com/in/경훈-김-249254428/">LinkedIn ↗</a></div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell site-footer mono"><span>GYEONGHUN KIM · SOUTH KOREA</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
